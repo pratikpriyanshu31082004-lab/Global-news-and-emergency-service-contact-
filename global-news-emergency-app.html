@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global News & Emergency Hub</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #ff6b6b, #ff8e53);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .tab-container {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            flex: 1;
+            min-width: 120px;
+            padding: 15px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            position: relative;
+        }
+
+        .tab:hover {
+            background: #e9ecef;
+        }
+
+        .tab.active {
+            background: #007bff;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: #0056b3;
+        }
+
+        .content {
+            padding: 20px;
+            min-height: 600px;
+            display: none;
+        }
+
+        .content.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .news-card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            border-left: 4px solid #007bff;
+            transition: transform 0.3s ease;
+        }
+
+        .news-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .news-card h3 {
+            color: #007bff;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .news-card p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .news-meta {
+            font-size: 0.9rem;
+            color: #999;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+            margin-top: 15px;
+        }
+
+        .emergency-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .country-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .country-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+        }
+
+        .country-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .emergency-contact {
+            background: rgba(255,255,255,0.1);
+            padding: 10px 15px;
+            margin: 8px 0;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .emergency-contact span {
+            font-weight: 500;
+        }
+
+        .emergency-number {
+            font-size: 1.1rem;
+            font-weight: bold;
+            background: rgba(255,255,255,0.2);
+            padding: 5px 10px;
+            border-radius: 15px;
+        }
+
+        .search-container {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 15px 50px 15px 20px;
+            border: 2px solid #e9ecef;
+            border-radius: 25px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            border-color: #007bff;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(0,123,255,0.1);
+        }
+
+        .search-btn {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .search-btn:hover {
+            background: #0056b3;
+        }
+
+        .category-filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .category-btn {
+            padding: 8px 16px;
+            border: 2px solid #007bff;
+            background: white;
+            color: #007bff;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .category-btn:hover, .category-btn.active {
+            background: #007bff;
+            color: white;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            font-size: 1.1rem;
+            color: #666;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .tab-container {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            
+            .tab {
+                white-space: nowrap;
+                min-width: 100px;
+                font-size: 12px;
+            }
+            
+            .content {
+                padding: 15px;
+            }
+            
+            .news-grid, .emergency-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .app-container {
+                margin: 10px;
+                border-radius: 10px;
+            }
+            
+            .header {
+                padding: 15px;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <h1>🌍 Global News & Emergency Hub</h1>
+            <p>Stay informed with worldwide news and emergency contacts at your fingertips</p>
+        </div>
+
+        <div class="tab-container">
+            <button class="tab active" onclick="showTab('international')">🌐 International</button>
+            <button class="tab" onclick="showTab('domestic')">🏠 Domestic</button>
+            <button class="tab" onclick="showTab('business')">💼 Business</button>
+            <button class="tab" onclick="showTab('technology')">💻 Technology</button>
+            <button class="tab" onclick="showTab('sports')">⚽ Sports</button>
+            <button class="tab" onclick="showTab('entertainment')">🎬 Entertainment</button>
+            <button class="tab" onclick="showTab('health')">🏥 Health</button>
+            <button class="tab" onclick="showTab('emergency')">🚨 Emergency</button>
+        </div>
+
+        <!-- International News -->
+        <div id="international" class="content active">
+            <div class="search-container">
+                <input type="text" class="search-input" placeholder="Search international news..." id="intl-search">
+                <button class="search-btn" onclick="searchNews('international')">🔍</button>
+            </div>
+            
+            <div class="category-filters">
+                <button class="category-btn active" onclick="filterNews('international', 'all')">All</button>
+                <button class="category-btn" onclick="filterNews('international', 'politics')">Politics</button>
+                <button class="category-btn" onclick="filterNews('international', 'economics')">Economics</button>
+                <button class="category-btn" onclick="filterNews('international', 'conflicts')">Conflicts</button>
+                <button class="category-btn" onclick="filterNews('international', 'climate')">Climate</button>
+            </div>
+
+            <div class="news-grid" id="intl-news">
+                <div class="news-card">
+                    <h3>Global Climate Summit Reaches Historic Agreement</h3>
+                    <p>World leaders unite on ambitious climate targets, setting new standards for carbon reduction and renewable energy adoption across 195 countries.</p>
+                    <div class="news-meta">Source: Global News Network | 2 hours ago</div>
+                </div>
+                <div class="news-card">
+                    <h3>International Trade Relations Shift</h3>
+                    <p>New multilateral trade agreements reshape global commerce, affecting supply chains and economic partnerships worldwide.</p>
+                    <div class="news-meta">Source: Economic Times | 4 hours ago</div>
+                </div>
+                <div class="news-card">
+                    <h3>Breakthrough in Global Health Initiative</h3>
+                    <p>WHO announces successful implementation of universal healthcare protocols in developing nations, improving access to medical care.</p>
+                    <div class="news-meta">Source: Health Today | 6 hours ago</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Domestic News -->
+        <div id="domestic" class="content">
+            <div class="search-container">
+                <input type="text" class="search-input" placeholder="Search domestic news..." id="domestic-search">
+                <button class="search-btn" onclick="searchNews('domestic')">🔍</button>
+            </div>
+            
+            <div class="category-filters">
+                <button class="category-btn active" onclick="filterNews('domestic', 'all')">All</button>
+                <button class="category-btn" onclick="filterNews('domestic', 'local')">Local</button>
+                <button class="category-btn" onclick="filterNews('domestic', 'government')">Government</button>
+                <button class="category-btn" onclick="filterNews('domestic', 'education')">Education</button>
+                <button class="category-btn" onclick="filterNews('domestic', 'infrastructure')">Infrastructure</button>
+            </div>
+
+            <div class="news-grid" id="domestic-news">
+                <div class="news-card">
+                    <h3>National Infrastructure Investment Approved</h3>
+                    <p>Parliament approves major funding for transportation and digital infrastructure improvements across the country.</p>
+                    <div class="news-meta">Source: National Herald | 1 hour ago</div>
+                </div>
+                <div class="news-card">
+                    <h3>Education Reform Initiative Launched</h3>
+                    <p>New educational policies focus on digital literacy and skill development programs in schools nationwide.</p>
+                    <div class="news-meta">Source: Education Weekly | 3 hours ago</div>
+                </div>
+                <div class="news-card">
+                    <h3>Local Communities Embrace Green Energy</h3>
+                    <p>Cities across the nation implement solar and wind energy projects, reducing carbon footprint by 30%.</p>
+                    <div class="news-meta">Source: Green Today | 5 hours ago</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Business News -->
+        <div id="business" class="content">
+            <div class="search-container">
+                <input type="text" class="search-input" placeholder="Search business news..." id="business-search">
+                <button class="search-btn" onclick="searchNews('business')">🔍</button>
+            </div>
+
+            <div class="news-grid" id="business-news">
+                <div class="news-card">
+                    <h3>Tech Giants Report Record Quarterly Earnings</h3>
+                    <p>Major technology companies exceed market expectations with strong growth in cloud services and AI development.</p>
+                    <div class="news-meta">Source: Business Wire | 30 minutes ago</div>
+                </div>
+                <div class="news-card">
+                    <h3>Sustainable Investment Trends Rise</h3>
+                    <p>ESG investments reach new highs as corporations prioritize environmental and social responsibility initiatives.</p>
+                    <div class="news-meta">Source: Finance Today | 2 hours ago</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Technology News -->
+        <div id="technology" class="content">
+            <div class="search-container">
+                <input type="text" class="search-input" placeholder="Search technology news..." id="tech-search">
+                <button class="search-btn" onclick="searchNews('technology')">🔍</button>
+            </div>
+
+            <div class="news-grid" id="tech-news">
+                <div class="news-card">
+                    <h3>AI Revolution in Healthcare Diagnostics</h3>
+                    <p>New artificial intelligence systems demonstrate 95% accuracy in early disease detection, revolutionizing medical diagnostics.</p>
+                    <div class="news-meta">Source: Tech Innovation | 1 hour ago</div>
+                </div>
+                <div class="news-card">
+                    <h3>Quantum Computing Milestone Achieved</h3>
+                    <p>Researchers successfully demonstrate quantum supremacy in complex problem-solving applications.</p>
+                    <div class="news-meta">Source: Science Tech | 4 hours ago</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sports News -->
+        <div id="sports" class="content">
+            <div class="search-container">
+                <input type="text" class="search-input" placeholder="Search sports news..." id="sports-search">
+                <button class="search-btn" onclick="searchNews('sports')">🔍</button>
+            </div>
+
+            <div class="news-grid" id="sports-news">
+                <div class="news-card">
+                    <h3>World Championship Finals Set</h3>
+                    <p>Top athletes from around the globe prepare for the ultimate showdown in this year's most anticipated sporting event.</p>
+                    <div class="news-meta">Source: Sports Central | 45 minutes ago</div>
+                </div>
+                <div class="news-card">
+                    <h3>Olympic Preparations Underway</h3>
+                    <p>Host city announces completion of major venues as countries finalize their team selections for upcoming games.</p>
+                    <div class="news-meta">Source: Olympic News | 3 hours ago</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Entertainment News -->
+        <div id="entertainment" class="content">
+            <div class="search-container">
+                <input type="text" class="search-input" placeholder="Search entertainment news..." id="entertainment-search">
+                <button class="search-btn" onclick="searchNews('entertainment')">🔍</button>
+            </div>
+
+            <div class="news-grid" id="entertainment-news">
+                <div class="news-card">
+                    <h3>Film Festival Announces Award Winners</h3>
+                    <p>International cinema celebrates diversity and innovation as independent films gain recognition at prestigious awards ceremony.</p>
+                    <div class="news-meta">Source: Entertainment Weekly | 2 hours ago</div>
+                </div>
+                <div class="news-card">
+                    <h3>Streaming Platform Launches Global Expansion</h3>
+                    <p>Major entertainment service announces availability in 50 new countries with localized content partnerships.</p>
+                    <div class="news-meta">Source: Media Today | 5 hours ago</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Health News -->
+        <div id="health" class="content">
+            <div class="search-container">
+                <input type="text" class="search-input" placeholder="Search health news..." id="health-search">
+                <button class="search-btn" onclick="searchNews('health')">🔍</button>
+            </div>
+
+            <div class="news-grid" id="health-news">
+                <div class="news-card">
+                    <h3>Mental Health Awareness Campaign Expands</h3>
+                    <p>Global initiative promotes mental wellness resources and reduces stigma through community outreach programs.</p>
+                    <div class="news-meta">Source: Health Monitor | 1 hour ago</div>
+                </div>
+                <div class="news-card">
+                    <h3>Vaccine Development Breakthrough</h3>
+                    <p>Scientists announce promising results in universal flu vaccine trials, potentially providing year-round protection.</p>
+                    <div class="news-meta">Source: Medical Journal | 3 hours ago</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Emergency Services -->
+        <div id="emergency" class="content">
+            <div class="search-container">
+                <input type="text" class="search-input" placeholder="Search by country..." id="emergency-search" onkeyup="searchEmergency()">
+                <button class="search-btn" onclick="searchEmergency()">🔍</button>
+            </div>
+
+            <div class="emergency-grid" id="emergency-contacts">
+                <div class="country-card">
+                    <h3>🇺🇸 United States</h3>
+                    <div class="emergency-contact">
+                        <span>Emergency (All Services)</span>
+                        <div class="emergency-number">911</div>
+                    </div>
+                    <div class="emergency-contact">
+                        <span>Poison Control</span>
+                        <div class="emergency-number">1-800-222-1222</div>
+                    </div>
+                    <div class="emergency-contact">
+                        <span>National Suicide Prevention</span>
+                        <div class="emergency-number">988</div>
+                    </div>
+                </div>
+
+                <div class="country-card">
+                    <h3>🇬🇧 United Kingdom</h3>
+                    <div class="emergency-contact">
+                        <span>Emergency (All Services)</span>
+                        <div class="emergency-number">999</div>
+                    </div>
+                    <div class="emergency-contact">
+                        <span>Non-Emergency Police</span>
+                        <div class="emergency-number">101</div>
+                    </div>
+                    <div class="emergency-contact">
+                        <span>NHS Non-Emergency</span>
+                        <div class="emergency-number">111</div>
+                    </div>
+                </div>
+
+                <div class="country-card">
+                    <h3>🇮🇳 India</h3>
+                    <div class="emergency-contact">
+                        <span>Police</span>
+                        <div class="emergency-number">100</div>
+                    </div>
+                    <div class="emergency-contact">
+                        <span>Fire Brigade</span>
+                        <div class="emergency-number">101</div>
+                    </div>
+                    <div class="emergency-contact">
+                        <span>Ambulance</span>
+                        <div class="emergency-number">108</div>
+                    </div>
+                    <div class="emergency-contact">
+                        <span>Emergency Helpline</span>
+                        <div class="emergency-number">112</div>
+                    </div>
+                </div>
+
+                <div class="country-card">
+                    <h3>🇨🇦 Canada</h3>
+                    <div class="emergency-contact">
+                        <span>Emergency (All Services)</span>
+                        <div class="emergency-number">911</div>
+                    </div>
+                    <div class="emergency-contact">
+                        <span>Poison Control</span>
+                        <div class="emergency-number">1-800-268-9017</div>
+                    </div>
+                </div>
+
+                <div class="country-card">
+                    <h3>🇦🇺 Australia</h3>
+                    <div class="emergency-contact">
+                        <span>Emergency (All Services)</span>
+                        <div class="emergency-number">000</div>
+                    </div>
+                    <div class="emergency-contact">
+                        <span>Police Assistance Line</span>
+                        <div class="emergency-number">131 444</div>
+                    </div>
+                    <div class="emergency-contact">
+                        <span>Lifeline Crisis Support</span>
+                        <div class="emergency-number">13 11 14</div>
+                    </div>
+                </div>
+
+                <div class="country-card">
+                    <h3>🇩🇪 Germany</h3>
+                    <div class="emergency-contact">
+                        <span>Emergency (All Services)</span>
+                        <div class="emergency-number">112</div>
+                    </div>
+                    <div class="emergency-contact">
+                        <span>Police</span>
+                        <div class="emergency-number">110</div>
+                    </div>
+                </div>
+
+                <div class="country-card">
+                    <h3>🇫🇷 France</h3>
+                    <div class="emergency-contact">
+                        <span>Emergency (All Services)</span>
+                        <div class="emergency-number">112</div>
+                    </div>
+                    <div class="emergency-contact">
+                        <span>SAMU (Medical Emergency)</span>
+                        <div class="emergency-number">15</div>
+                    </div>
+                    <div class="emergency-contact">
+                        <span>Fire Brigade</span>
+                        <div class="emergency-number">18</div>
+                    </div>
+                    <div class="emergency-contact">
+                        <span>Police</span>
+                        <div class="emergency-number">17</div>
+                    </div>
+                </div>
+
+                <div class="country-card">
+                    <h3>🇯🇵 Japan</h3>
+                    <div class="emergency-contact">
+                        <span>Police</span>
+                        <div class="emergency-number">110</div>
+                    </div>
+                    <div class="emergency-contact">
+                        <span>Fire/Ambulance</span>
+                        <div class="emergency-number">119</div>
+                    </div>
+                </div>
+
+                <div class="country-card">
+                    <h3>🇧🇷 Brazil</h3>
+                    <div class="emergency-contact">
+                        <span>Police</span>
+                        <div class="emergency-number">190</div>
+                    </div>
+                    <div class="emergency-contact">
+                        <span>Fire Brigade</span>
+                        <div class="emergency-number">193</div>
+                    </div>
+                    <div class="emergency-contact">
+                        <span>Medical Emergency</span>
+                        <div class="emergency-number">192</div>
+                    </div>
+                </div>
+
+                <div class="country-card">
+                    <h3>🇨🇳 China</h3>
+                    <div class="emergency-contact">
+                        <span>Police</span>
+                        <div class="emergency-number">110</div>
+                    </div>
+                    <div class="emergency-contact">
+                        <span>Fire</span>
+                        <div class="emergency-number">119</div>
+                    </div>
+                    <div class="emergency-contact">
+                        <span>Medical Emergency</span>
+                        <div class="emergency-number">120</div>
+                    </div>
+                </div>
+
+                <div class="country-card">
+                    <h3>🇷🇺 Russia</h3>
+                    <div class="emergency-contact">
+                        <span>Emergency Services</span>
+                        <div class="emergency-number">112</div>
+                    </div>
+                    <div class="emergency-contact">
+                        <span>Police</span>
+                        <div class="emergency-number">102</div>
+                    </div>
+                    <div class="emergency-contact">
+                        <span>Fire</span>
+                        <div class="emergency-number">101</div>
+                    </div>
+                    <div class="emergency-contact">
+                        <span>Medical Emergency</span>
+                        <div class="emergency-number">103</div>
+                    </div>
+                </div>
+
+                <div class="country-card">
+                    <h3>🇮🇹 Italy</h3>
+                    <div class="emergency-contact">
+                        <span>Emergency (All Services)</span>
+                        <div class="emergency-number">112</div>
+                    </div>
+                    <div class="emergency-contact">
+                        <span>Carabinieri</span>
+                        <div class="emergency-number">112</div>
+                    </div>
+                    <div class="emergency-contact">
+                        <span>Fire Brigade</span>
+                        <div class="emergency-number">115</div>
+                    </div>
+                    <div class="emergency-contact">
+                        <span>Medical Emergency</span>
+                        <div class="emergency-number">118</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample news data for demonstration
+        const newsData = {
+            international: [
+                {
+                    title: "Global Climate Summit Reaches Historic Agreement",
+                    content: "World leaders unite on ambitious climate targets, setting new standards for carbon reduction and renewable energy adoption across 195 countries.",
+                    source: "Global News Network",
+                    time: "2 hours ago",
+                    category: "climate"
+                },
+                {
+                    title: "International Trade Relations Shift",
+                    content: "New multilateral trade agreements reshape global commerce, affecting supply chains and economic partnerships worldwide.",
+                    source: "Economic Times",
+                    time: "4 hours ago",
+                    category: "economics"
+                },
+                {
+                    title: "UN Peacekeeping Mission Expanded",
+                    content: "Security Council approves increased peacekeeping forces in conflict regions to maintain stability and protect civilians.",
+                    source: "World Report",
+                    time: "6 hours ago",
+                    category: "conflicts"
+                },
+                {
+                    title: "Global Democracy Index Released",
+                    content: "Annual report shows mixed trends in democratic governance worldwide, highlighting both progress and challenges.",
+                    source: "Democracy Watch",
+                    time: "8 hours ago",
+                    category: "politics"
+                }
+            ],
+            domestic: [
+                {
+                    title: "National Infrastructure Investment Approved",
+                    content: "Parliament approves major funding for transportation and digital infrastructure improvements across the country.",
+                    source: "National Herald",
+                    time: "1 hour ago",
+                    category: "infrastructure"
+                },
+                {
+                    title: "Education Reform Initiative Launched",
+                    content: "New educational policies focus on digital literacy and skill development programs in schools nationwide.",
+                    source: "Education Weekly",
+                    time: "3 hours ago",
+                    category: "education"
+                },
+                {
+                    title: "Local Government Elections Announced",
+                    content: "Electoral commission sets dates for municipal elections across all states, emphasizing voter registration drive.",
+                    source: "Civic News",
+                    time: "5 hours ago",
+                    category: "government"
+                }
+            ]
+        };
+
+        let currentNewsFilter = 'all';
+        let currentCategory = 'international';
+
+        function showTab(tabName) {
+            // Hide all content divs
+            const contents = document.querySelectorAll('.content');
+            contents.forEach(content => content.classList.remove('active'));
+
+            // Remove active class from all tabs
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+
+            // Show selected content and activate tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            currentCategory = tabName;
+        }
+
+        function searchNews(category) {
+            const searchInput = document.getElementById(category + '-search') || document.getElementById(category.split('-')[0] + '-search');
+            const searchTerm = searchInput.value.toLowerCase();
+            
+            if (!searchTerm) return;
+
+            const newsGrid = document.getElementById(category + '-news') || document.getElementById(category.split('-')[0] + '-news');
+            
+            // Show loading state
+            newsGrid.innerHTML = '<div class="loading">Searching for: "' + searchTerm + '"...</div>';
+            
+            // Simulate search delay
+            setTimeout(() => {
+                // In a real app, this would fetch from news APIs
+                const mockResults = [
+                    {
+                        title: `Breaking: ${searchTerm.charAt(0).toUpperCase() + searchTerm.slice(1)} News Update`,
+                        content: `Latest developments in ${searchTerm} reveal significant changes affecting global markets and international relations.`,
+                        source: "Live News Feed",
+                        time: "Just now"
+                    },
+                    {
+                        title: `${searchTerm.charAt(0).toUpperCase() + searchTerm.slice(1)} Analysis Report`,
+                        content: `Comprehensive analysis of recent ${searchTerm} trends and their impact on various sectors worldwide.`,
+                        source: "News Analysis",
+                        time: "15 minutes ago"
+                    }
+                ];
+
+                displayNews(mockResults, newsGrid);
+            }, 1000);
+        }
+
+        function filterNews(category, filter) {
+            currentNewsFilter = filter;
+            
+            // Update active filter button
+            const filterBtns = document.querySelectorAll('.category-btn');
+            filterBtns.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            const newsGrid = document.getElementById(category + '-news');
+            newsGrid.innerHTML = '<div class="loading">Loading filtered news...</div>';
+
+            setTimeout(() => {
+                let filteredNews = newsData[category] || [];
+                
+                if (filter !== 'all') {
+                    filteredNews = filteredNews.filter(news => news.category === filter);
+                }
+
+                if (filteredNews.length === 0) {
+                    newsGrid.innerHTML = '<div class="no-results">No news found for this category.</div>';
+                } else {
+                    displayNews(filteredNews, newsGrid);
+                }
+            }, 500);
+        }
+
+        function displayNews(newsArray, container) {
+            container.innerHTML = '';
+            
+            newsArray.forEach(news => {
+                const newsCard = document.createElement('div');
+                newsCard.className = 'news-card';
+                newsCard.innerHTML = `
+                    <h3>${news.title}</h3>
+                    <p>${news.content}</p>
+                    <div class="news-meta">Source: ${news.source} | ${news.time}</div>
+                `;
+                container.appendChild(newsCard);
+            });
+        }
+
+        function searchEmergency() {
+            const searchInput = document.getElementById('emergency-search');
+            const searchTerm = searchInput.value.toLowerCase();
+            const countryCards = document.querySelectorAll('.country-card');
+
+            countryCards.forEach(card => {
+                const countryName = card.querySelector('h3').textContent.toLowerCase();
+                if (countryName.includes(searchTerm) || searchTerm === '') {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Add keyboard event listeners for search
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInputs = document.querySelectorAll('.search-input');
+            searchInputs.forEach(input => {
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        const category = this.id.replace('-search', '');
+                        if (category === 'emergency') {
+                            searchEmergency();
+                        } else {
+                            searchNews(category);
+                        }
+                    }
+                });
+            });
+
+            // Initialize with sample data
+            if (newsData.international) {
+                displayNews(newsData.international, document.getElementById('intl-news'));
+            }
+            if (newsData.domestic) {
+                displayNews(newsData.domestic, document.getElementById('domestic-news'));
+            }
+        });
+
+        // Auto-refresh news every 5 minutes (300000ms)
+        setInterval(() => {
+            console.log('Auto-refreshing news...');
+            // In a real app, this would fetch fresh news from APIs
+            const activeTab = document.querySelector('.content.active');
+            if (activeTab && activeTab.id !== 'emergency') {
+                const newsGrid = activeTab.querySelector('.news-grid');
+                if (newsGrid && newsData[activeTab.id]) {
+                    displayNews(newsData[activeTab.id], newsGrid);
+                }
+            }
+        }, 300000);
+
+        // Add touch support for mobile devices
+        let startX = 0;
+        let startY = 0;
+
+        document.addEventListener('touchstart', function(e) {
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+        });
+
+        document.addEventListener('touchend', function(e) {
+            if (!startX || !startY) return;
+
+            let endX = e.changedTouches[0].clientX;
+            let endY = e.changedTouches[0].clientY;
+
+            let diffX = startX - endX;
+            let diffY = startY - endY;
+
+            // Detect horizontal swipe
+            if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 50) {
+                const tabs = document.querySelectorAll('.tab');
+                const activeTabIndex = Array.from(tabs).findIndex(tab => tab.classList.contains('active'));
+                
+                if (diffX > 0 && activeTabIndex < tabs.length - 1) {
+                    // Swipe left - next tab
+                    tabs[activeTabIndex + 1].click();
+                } else if (diffX < 0 && activeTabIndex > 0) {
+                    // Swipe right - previous tab
+                    tabs[activeTabIndex - 1].click();
+                }
+            }
+
+            startX = 0;
+            startY = 0;
+        });
+
+        // Emergency number click to call (mobile devices)
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('emergency-number')) {
+                const number = e.target.textContent;
+                if (confirm(`Call ${number}?`)) {
+                    window.location.href = `tel:${number}`;
+                }
+            }
+        });
+
+        // PWA-like functionality for offline support
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                // In a real app, you would register a service worker here
+                console.log('PWA functionality available');
+            });
+        }
+
+        // Dark mode toggle (bonus feature)
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+        }
+
+        // Load saved dark mode preference
+        if (localStorage.getItem('darkMode') === 'true') {
+            document.body.classList.add('dark-mode');
+        }
+    </script>
+
+    <style>
+        /* Dark mode styles */
+        body.dark-mode {
+            background: linear-gradient(135deg, #2d3436 0%, #636e72 100%);
+        }
+
+        body.dark-mode .app-container {
+            background: #2d3436;
+            color: #ddd;
+        }
+
+        body.dark-mode .tab {
+            background: #636e72;
+            color: #ddd;
+        }
+
+        body.dark-mode .tab:hover {
+            background: #74b9ff;
+        }
+
+        body.dark-mode .tab.active {
+            background: #0984e3;
+        }
+
+        body.dark-mode .news-card {
+            background: #636e72;
+            color: #ddd;
+            border-left-color: #74b9ff;
+        }
+
+        body.dark-mode .news-card h3 {
+            color: #74b9ff;
+        }
+
+        body.dark-mode .search-input {
+            background: #636e72;
+            border-color: #74b9ff;
+            color: #ddd;
+        }
+
+        body.dark-mode .search-input::placeholder {
+            color: #bbb;
+        }
+
+        body.dark-mode .category-btn {
+            background: #636e72;
+            color: #ddd;
+            border-color: #74b9ff;
+        }
+
+        body.dark-mode .category-btn:hover,
+        body.dark-mode .category-btn.active {
+            background: #74b9ff;
+            color: white;
+        }
+
+        /* Additional responsive improvements */
+        @media (max-width: 320px) {
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .tab {
+                font-size: 11px;
+                padding: 10px 5px;
+            }
+            
+            .news-card, .country-card {
+                padding: 15px;
+            }
+        }
+
+        /* Print styles */
+        @media print {
+            .tab-container, .search-container, .category-filters {
+                display: none;
+            }
+            
+            .app-container {
+                box-shadow: none;
+                border-radius: 0;
+            }
+            
+            .news-card, .country-card {
+                break-inside: avoid;
+                margin-bottom: 15px;
+            }
+        }
+
+        /* High contrast mode for accessibility */
+        @media (prefers-contrast: high) {
+            .news-card {
+                border: 2px solid #000;
+            }
+            
+            .tab.active {
+                border: 3px solid #000;
+            }
+        }
+
+        /* Reduced motion for accessibility */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</body>
+</html>
+                
